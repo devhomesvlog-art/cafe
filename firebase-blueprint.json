@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Operational settings for Farzi Café reservation engine, hours, capacity, and closures.",
+      "type": "object",
+      "properties": {
+        "restaurantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "timezone": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 120 },
+        "lunchStart": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "lunchEnd": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "dinnerStart": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "dinnerEnd": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "slotIntervalMinutes": { "type": "integer" },
+        "bookingDurationMinutes": { "type": "integer" },
+        "bufferMinutes": { "type": "integer" },
+        "maxGuestsPerBooking": { "type": "integer" },
+        "advanceBookingDays": { "type": "integer" },
+        "autoConfirm": { "type": "boolean" },
+        "closedDates": { "type": "array" },
+        "blockedSlots": { "type": "array" },
+        "specialOpeningDays": { "type": "array" },
+        "seatingAreas": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantName",
+        "timezone",
+        "lunchStart",
+        "lunchEnd",
+        "dinnerStart",
+        "dinnerEnd",
+        "slotIntervalMinutes",
+        "bookingDurationMinutes",
+        "bufferMinutes",
+        "maxGuestsPerBooking",
+        "advanceBookingDays",
+        "autoConfirm",
+        "closedDates",
+        "blockedSlots",
+        "specialOpeningDays",
+        "seatingAreas",
+        "updatedAt"
+      ]
+    },
+    "DiningTable": {
+      "title": "DiningTable",
+      "description": "Physical restaurant dining table with seating area and capacity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "capacity": { "type": "integer" },
+        "minGuests": { "type": "integer" },
+        "seatingArea": { "type": "string", "enum": ["indoor", "outdoor", "private"] },
+        "isActive": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "capacity", "minGuests", "seatingArea", "isActive", "updatedAt"]
+    },
+    "SlotLock": {
+      "title": "SlotLock",
+      "description": "Atomic table-timeslot lock document preventing double-bookings without exposing PII.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "tableId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "reservationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "released"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "time", "tableId", "reservationId", "status", "createdAt"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Full customer reservation record stored securely for staff management.",
+      "type": "object",
+      "properties": {
+        "reservationCode": { "type": "string", "pattern": "^FRZ-[A-Z0-9]{4,8}$", "maxLength": 16 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 24 },
+        "customerEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "mealPeriod": { "type": "string", "enum": ["lunch", "dinner"] },
+        "guests": { "type": "integer" },
+        "tableId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "tableName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "seatingPreference": { "type": "string", "enum": ["indoor", "outdoor", "private", "any"] },
+        "occasion": { "type": "string", "maxLength": 64 },
+        "specialRequests": { "type": "string", "maxLength": 500 },
+        "dietaryNotes": { "type": "string", "maxLength": 300 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "rejected", "cancelled", "completed", "no_show"]
+        },
+        "arrived": { "type": "boolean" },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "lookupKey": { "type": "string", "pattern": "^[a-f0-9]{32,64}$", "maxLength": 64 },
+        "slotLockIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reservationCode",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "date",
+        "time",
+        "mealPeriod",
+        "guests",
+        "tableId",
+        "tableName",
+        "seatingPreference",
+        "status",
+        "lookupKey",
+        "slotLockIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReservationLookup": {
+      "title": "ReservationLookup",
+      "description": "Single-document lookup record keyed by SHA-256 hash of code+email for real-time customer status and self-service cancellation without listing PII.",
+      "type": "object",
+      "properties": {
+        "reservationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "reservationCode": { "type": "string", "pattern": "^FRZ-[A-Z0-9]{4,8}$", "maxLength": 16 },
+        "customerFirstName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$", "maxLength": 5 },
+        "mealPeriod": { "type": "string", "enum": ["lunch", "dinner"] },
+        "guests": { "type": "integer" },
+        "tableId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 64 },
+        "tableName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "seatingPreference": { "type": "string", "enum": ["indoor", "outdoor", "private", "any"] },
+        "occasion": { "type": "string", "maxLength": 64 },
+        "specialRequests": { "type": "string", "maxLength": 500 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "rejected", "cancelled", "completed", "no_show"]
+        },
+        "slotLockIds": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reservationId",
+        "reservationCode",
+        "customerFirstName",
+        "date",
+        "time",
+        "mealPeriod",
+        "guests",
+        "tableId",
+        "tableName",
+        "seatingPreference",
+        "status",
+        "slotLockIds",
+        "updatedAt"
+      ]
+    },
+    "AdminNotification": {
+      "title": "AdminNotification",
+      "description": "Real-time notification record for admin staff dashboard.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["new_reservation", "cancelled", "modified", "pending_review"] },
+        "reservationId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "reservationCode": { "type": "string", "maxLength": 16 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 360 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "reservationId", "reservationCode", "title", "message", "read", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized staff/administrator record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "manager", "host"] },
+        "addedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin audit trail for deletions and critical reservation changes.",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 64 },
+        "reservationId": { "type": "string", "maxLength": 128 },
+        "reservationCode": { "type": "string", "maxLength": 16 },
+        "actorEmail": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["action", "reservationId", "actorEmail", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Publicly readable restaurant hours and booking parameters; admin-writable only."
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/DiningTable" },
+      "description": "Restaurant floor tables and capacities; publicly readable for availability matching, admin-writable only."
+    },
+    "/slotLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/SlotLock" },
+      "description": "PII-free atomic slot locks per date/time/table; readable for live availability, writable via booking transactions."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Customer reservations with PII; list/get strictly restricted to admins; creation validated atomically with slotLocks."
+    },
+    "/reservationLookups/{lookupKey}": {
+      "schema": { "$ref": "#/entities/ReservationLookup" },
+      "description": "Hash-keyed single-document customer status & cancellation view; listing forbidden."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AdminNotification" },
+      "description": "Real-time admin alerts for new/cancelled/modified bookings; readable/updatable by admins only."
+    },
+    "/adminEmails/{email}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Staff RBAC directory keyed by verified Google email; readable/writable by admins only."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable admin audit log for reservation deletions and status overrides."
+    }
+  }
+}

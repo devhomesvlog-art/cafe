@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #11100F;
+  --color-charcoal: #1A1816;
+  --color-burgundy: #541D27;
+  --color-burgundy-deep: #3B1219;
+  --color-gold: #B69A68;
+  --color-gold-light: #D2BC92;
+  --color-ivory: #F3EBDD;
+  --color-stone: #A59B8C;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #11100F;
+    color: #F3EBDD;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    margin: 0;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B69A68;
+    outline-offset: 3px;
+  }
+}
+
+/* Skip layout/paint for below-the-fold sections until they approach the viewport */
+main > section:not(#discover):not(#menu):not(#signature):not(#gallery) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
+.eyebrow {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #B69A68;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes farzi-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  will-change: transform;
+  animation: farzi-marquee 58s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .marquee-track {
+    animation: none !important;
+  }
+}
+
+@keyframes nav-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes nav-shimmer-sweep {
+  0%, 60% { transform: translateX(0); }
+  100% { transform: translateX(520%); }
+}
+.nav-orbit { animation: nav-orbit-spin 18s linear infinite; }
+.nav-shimmer { animation: nav-shimmer-sweep 4.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-orbit, .nav-shimmer { animation: none !important; }
+}
